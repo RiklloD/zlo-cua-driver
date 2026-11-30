@@ -211,6 +211,8 @@ def cmd_calls(package: Path, calls_file: Path, out_dir: Path) -> int:
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", errors="replace")
     if len(sys.argv) >= 4 and sys.argv[1] == "catalog":
         cmd_catalog(Path(sys.argv[2]).resolve(), Path(sys.argv[3]))
         return 0

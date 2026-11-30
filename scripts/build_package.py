@@ -189,6 +189,8 @@ def verify_macos_signature(zip_path: Path, app: str) -> None:
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser()
     parser.add_argument("--platform", required=True, choices=PLATFORMS)
     parser.add_argument("--upstream", required=True, type=Path)

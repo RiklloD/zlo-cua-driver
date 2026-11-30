@@ -22,6 +22,8 @@ from mcp_client import Engine  # noqa: E402
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", errors="replace")
     package = Path(sys.argv[1]).resolve()
     rows: list[str] = []
     engine = Engine(package, timeout=60)
