@@ -1,0 +1,121 @@
+name: Build engine packages
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    name: Fetch and verify upstream Cua Driver
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: sigstore/cosign-installer@v3
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download, verify sigstore bundles and SHA-256 pins
+        run: python3 -I scripts/fetch_upstream.py upstream
+      - uses: actions/upload-artifact@v4
+        with:
+          name: upstream
+          path: upstream/
+          retention-days: 3
+
+  build:
+    name: Package ${{ matrix.platform }}
+    needs: fetch
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: macos-arm64, runner: macos-15 }
+          - { platform: macos-x86_64, runner: macos-15-intel }
+          - { platform: linux-x86_64, runner: ubuntu-24.04 }
+          - { platform: linux-arm64, runner: ubuntu-24.04-arm }
+          - { platform: windows-x86_64, runner: windows-2025 }
+          - { platform: windows-arm64, runner: windows-11-arm }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: upstream
+          path: upstream
+
+      - name: Desktop session packages (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb x11-utils x11-apps at-spi2-core dbus-x11 libxkbcommon0 >/dev/null
+
+      - name: Build package, catalog from the running engine (macOS)
+        if: runner.os == 'macOS'
+        run: python3 -I scripts/build_package.py --platform ${{ matrix.platform }} --upstream upstream --out dist --keep-stage
+      - name: Build package, catalog from the running engine (Windows)
+        if: runner.os == 'Windows'
+        run: python -I scripts/build_package.py --platform ${{ matrix.platform }} --upstream upstream --out dist --keep-stage
+      - name: Build package, catalog from the running engine (Linux, Xvfb)
+        if: runner.os == 'Linux'
+        run: dbus-run-session -- scripts/ci/linux-session.sh python3 -I scripts/build_package.py --platform ${{ matrix.platform }} --upstream upstream --out dist --keep-stage
+
+      - name: Smoke test (macOS)
+        if: runner.os == 'macOS'
+        continue-on-error: true
+        run: python3 -I scripts/smoke.py build/${{ matrix.platform }}/package
+      - name: Smoke test (Windows, Notepad)
+        if: runner.os == 'Windows'
+        continue-on-error: true
+        run: python -I scripts/smoke.py build/${{ matrix.platform }}/package --launch-notepad
+      - name: Smoke test (Linux, xmessage on Xvfb)
+        if: runner.os == 'Linux'
+        continue-on-error: true
+        run: dbus-run-session -- scripts/ci/linux-session.sh bash -c 'xmessage -geometry 400x120+50+50 "zlo smoke" & sleep 1; python3 -I scripts/smoke.py build/${{ matrix.platform }}/package'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-${{ matrix.platform }}
+          path: dist/
+          retention-days: 14
+
+  release:
+    name: Publish release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: package-*
+          path: dist
+          merge-multiple: true
+      - name: Descriptor and checksums
+        run: python3 -I scripts/make_descriptor.py dist "${GITHUB_REF_NAME}" "${GITHUB_REPOSITORY}" | tee descriptor.json
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "Cua Driver $(python3 -I -c 'import json;print(json.load(open("packaging/engine.json"))["upstream"]["version"])') packaged as a ZLO computer-use engine (\`zlo.computer_use_engine.v1\`)."
+            echo
+            echo "Upstream: https://github.com/trycua/cua/releases/tag/$(python3 -I -c 'import json;print(json.load(open("packaging/engine.json"))["upstream"]["tag"])') (sigstore and SHA-256 verified in CI)."
+            echo
+            echo "Descriptor for ZLO's \`engines/cua-driver.json\`:"
+            echo
+            echo '```json'
+            cat dist/cua-driver.json
+            echo '```'
+          } > notes.md
+          gh release create "${GITHUB_REF_NAME}" dist/*.zip dist/SHA256SUMS dist/cua-driver.json dist/catalog-*.json \
+            --title "${GITHUB_REF_NAME}" --notes-file notes.md --latest

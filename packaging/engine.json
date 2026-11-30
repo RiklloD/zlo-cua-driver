@@ -1,0 +1,79 @@
+{
+  "engine": "cua-driver",
+  "name": "Cua Driver",
+  "summary": "Cua's background computer-use driver for macOS, Windows and Linux: acts on apps by accessibility element without taking your pointer or focus.",
+  "package_revision": 1,
+  "pointer": "To operate desktop apps on this computer use the computer_use_* tools (Cua Driver): start with computer_use_list_windows or computer_use_launch_app. If they are not in your tool list, search your tools for \"computer use\" first.",
+  "result_dialect": "generic",
+  "upstream": {
+    "repo": "trycua/cua",
+    "tag": "cua-driver-rs-v0.69.1",
+    "version": "0.69.1",
+    "signer_identity": "https://github.com/trycua/cua/.github/workflows/cd-rust-cua-driver.yml@refs/tags/cua-driver-rs-v0.69.1",
+    "signer_issuer": "https://token.actions.githubusercontent.com",
+    "assets": {
+      "darwin-universal": {
+        "name": "cua-driver-rs-0.69.1-darwin-universal.tar.gz",
+        "sha256": "0b3e7989f4b71446eda4d7cba649dfd64966d3be654ec44cc51c20986e488014"
+      },
+      "linux-x86_64": {
+        "name": "cua-driver-rs-0.69.1-linux-x86_64.tar.gz",
+        "sha256": "7c631ee10f96b64fcc14107c6b57958c400696f514ea3bf96df858d41ef79fc2"
+      },
+      "linux-arm64": {
+        "name": "cua-driver-rs-0.69.1-linux-arm64.tar.gz",
+        "sha256": "96817948fbc36d8d0c869e417d1e43967c5c1eb6994a17e8f496aac8c6e3beab"
+      },
+      "windows-x86_64": {
+        "name": "cua-driver-rs-0.69.1-windows-x86_64.zip",
+        "sha256": "16b2b39b7c43c217b1a405539cf7035da1bbb414777595d011c8696976019b8e"
+      },
+      "windows-arm64": {
+        "name": "cua-driver-rs-0.69.1-windows-arm64.zip",
+        "sha256": "adfa6227c085cce9e7a3898bec7257e79dfc746f383dc8fc867c5f672cc1674a"
+      }
+    }
+  },
+  "platforms": {
+    "macos-arm64": {
+      "upstream_asset": "darwin-universal",
+      "files": { "CuaDriver.app": "CuaDriver.app", "LICENSE": "LICENSE-cua-driver", "THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES-cua-driver.md" },
+      "launcher": "launchers/cua-driver-mcp-macos.sh",
+      "launch": { "executable": "cua-driver-mcp", "args": [] },
+      "macos_app": "CuaDriver.app"
+    },
+    "macos-x86_64": {
+      "upstream_asset": "darwin-universal",
+      "files": { "CuaDriver.app": "CuaDriver.app", "LICENSE": "LICENSE-cua-driver", "THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES-cua-driver.md" },
+      "launcher": "launchers/cua-driver-mcp-macos.sh",
+      "launch": { "executable": "cua-driver-mcp", "args": [] },
+      "macos_app": "CuaDriver.app"
+    },
+    "linux-x86_64": {
+      "upstream_asset": "linux-x86_64",
+      "files": { "cua-driver": "cua-driver", "wayland-helper": "wayland-helper", "LICENSE": "LICENSE-cua-driver", "THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES-cua-driver.md" },
+      "launch": { "executable": "cua-driver", "args": ["mcp", "--direct"] }
+    },
+    "linux-arm64": {
+      "upstream_asset": "linux-arm64",
+      "files": { "cua-driver": "cua-driver", "wayland-helper": "wayland-helper", "LICENSE": "LICENSE-cua-driver", "THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES-cua-driver.md" },
+      "launch": { "executable": "cua-driver", "args": ["mcp", "--direct"] }
+    },
+    "windows-x86_64": {
+      "upstream_asset": "windows-x86_64",
+      "files": { "cua-driver.exe": "cua-driver.exe", "cua-driver-uia.exe": "cua-driver-uia.exe", "LICENSE": "LICENSE-cua-driver", "THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES-cua-driver.md" },
+      "launch": { "executable": "cua-driver.exe", "args": ["mcp", "--direct"] }
+    },
+    "windows-arm64": {
+      "upstream_asset": "windows-arm64",
+      "files": { "cua-driver.exe": "cua-driver.exe", "cua-driver-uia.exe": "cua-driver-uia.exe", "LICENSE": "LICENSE-cua-driver", "THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES-cua-driver.md" },
+      "launch": { "executable": "cua-driver.exe", "args": ["mcp", "--direct"] }
+    }
+  },
+  "launch_env": {
+    "CUA_DRIVER_EMBEDDED": "1",
+    "DO_NOT_TRACK": "1",
+    "CUA_DRIVER_RS_TELEMETRY_ENABLED": "0",
+    "CUA_DRIVER_RS_UPDATE_CHECK": "0"
+  }
+}
