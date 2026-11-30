@@ -188,6 +188,17 @@ def verify_macos_signature(zip_path: Path, app: str) -> None:
     print(f"  codesign OK  {app} (after zip round trip)")
 
 
+def offered_tools(tools: list, config: dict) -> list:
+    """The engine's tools minus the ones ZLO never offers the model: they install
+    or update software, or rewrite the driver's own configuration. ZLO refuses a
+    tool that is not in the catalog, so leaving them out makes them uncallable."""
+    hidden = set(config.get("hidden_tools", []))
+    missing = hidden - {tool["name"] for tool in tools}
+    if missing:
+        raise SystemExit(f"hidden_tools names tools the engine does not have: {sorted(missing)}")
+    return [tool for tool in tools if tool["name"] not in hidden]
+
+
 def main() -> int:
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8", errors="replace")
@@ -252,7 +263,9 @@ def main() -> int:
     build_info = {"platform": args.platform, "version": version, "upstream_tag": upstream["tag"],
                   "upstream_asset": asset["name"], "upstream_sha256": asset["sha256"]}
     if args.catalog_from:
-        shutil.copy2(args.catalog_from, stage / "catalog.json")
+        copied = json.loads(args.catalog_from.read_text(encoding="utf-8"))
+        copied["tools"] = offered_tools(copied["tools"], config)
+        (stage / "catalog.json").write_text(json.dumps(copied, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         build_info["catalog_source"] = f"copied from {args.catalog_from.name} (same universal binary, run on another runner)"
         print(f"  catalog copied from {args.catalog_from}")
     else:
@@ -265,7 +278,7 @@ def main() -> int:
             tools = engine.list_tools()
         finally:
             engine.close()
-        catalog = {"instructions": init.get("instructions", ""), "tools": tools}
+        catalog = {"instructions": init.get("instructions", ""), "tools": offered_tools(tools, config)}
         (stage / "catalog.json").write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         server = init.get("serverInfo", {})
         if server.get("version") != upstream["version"]:

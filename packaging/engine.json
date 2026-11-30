@@ -2,9 +2,10 @@
   "engine": "cua-driver",
   "name": "Cua Driver",
   "summary": "Cua's background computer-use driver for macOS, Windows and Linux: acts on apps by accessibility element without taking your pointer or focus.",
-  "package_revision": 1,
+  "package_revision": 2,
   "pointer": "To operate desktop apps on this computer use the computer_use_* tools (Cua Driver): start with computer_use_list_windows or computer_use_launch_app. If they are not in your tool list, search your tools for \"computer use\" first.",
   "result_dialect": "generic",
+  "hidden_tools": ["check_for_update", "install_extension", "install_ffmpeg", "set_config"],
   "upstream": {
     "repo": "trycua/cua",
     "tag": "cua-driver-rs-v0.69.1",

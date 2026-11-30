@@ -50,7 +50,7 @@ To look again, call `computer_use_get_window_state` with `since:"latest"` (rows 
 - **Linux:** The accessibility tree (AT-SPI) needs the desktop session's accessibility bus. An empty tree says so in `degraded_reason`. Chromium and Electron windows on X11 refuse background input, and some window managers (XFCE) give a new modal dialog the keyboard. On Wayland, capture can need a portal grant that the user approves.
 
 ## Don't
-- Don't call `set_config`, `check_for_update`, `install_extension` or `install_ffmpeg`. Don't start recordings unless the user asked for one.
+- Don't start recordings unless the user asked for one.
 - Don't `kill_app`, quit an app or close windows you did not open. Other people and agents may be using them.
 - Don't act in personal windows (mail, messages, banking) unless the task is there. Never type passwords or secrets.
 - For deeper, platform-specific detail, call `computer_use_get_guide({topic})` with `drag`, `browser`, `permissions`, `batching` or `menus`.
