@@ -51,15 +51,16 @@ def main() -> int:
         if len(sys.argv) >= 4 and sys.argv[2].isdigit():
             target = {"pid": int(sys.argv[2]), "window_id": int(sys.argv[3])}
         elif "--launch-notepad" in sys.argv:
-            launched = call("launch_app", name="notepad").get("structuredContent", {})
-            for _ in range(20):
-                wins = launched.get("windows") or call("list_windows", pid=launched.get("pid")).get(
-                    "structuredContent", {}).get("windows", [])
+            # Win11 Notepad is a packaged app: launch_app may not know the pid
+            # that owns its window, so find the window by app name.
+            call("launch_app", name="notepad")
+            for _ in range(10):
+                wins = call("list_windows", app="Notepad").get("structuredContent", {}).get("windows", [])
                 if wins:
                     target = {"pid": wins[0]["pid"], "window_id": wins[0]["window_id"]}
                     break
-                time.sleep(0.5)
-        elif windows:
+                time.sleep(1)
+        if target is None and windows:
             target = {"pid": windows[0]["pid"], "window_id": windows[0]["window_id"]}
         if target:
             state = call("get_window_state", **target, max_elements=40)
