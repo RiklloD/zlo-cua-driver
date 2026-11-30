@@ -29,9 +29,9 @@ def main() -> int:
         init = engine.initialize()
         rows.append(f"| initialize | ok | {init.get('serverInfo')} |")
 
-        def call(name: str, **args):
+        def call(tool: str, **args):
             started = time.monotonic()
-            result = engine.request("tools/call", {"name": name, "arguments": args})
+            result = engine.request("tools/call", {"name": tool, "arguments": args})
             took = time.monotonic() - started
             parts = result.get("content", [])
             images = [p for p in parts if p.get("type") == "image"]
@@ -39,7 +39,7 @@ def main() -> int:
             text = text.replace("\n", " ").replace("|", "/")[:160]
             mark = "error" if result.get("isError") else "ok"
             extra = f" · {len(images)} image(s) {images[0].get('mimeType')}" if images else ""
-            rows.append(f"| {name} | {mark} ({took:.2f}s){extra} | {text} |")
+            rows.append(f"| {tool} | {mark} ({took:.2f}s){extra} | {text} |")
             return result
 
         call("health_report")
