@@ -64,6 +64,10 @@ python3 -I scripts/mcp_client.py calls build/macos-arm64/package calls.json out/
 
 **Bumping Cua Driver:** update `upstream` in `packaging/engine.json`: tag, version, signer identity and the five SHA-256 pins, copied from the verified `SHA256SUMS`. Reset `package_revision` to 1, re-read `guidance.md` against the new skill pack, and tag `v<version>-zlo.<revision>`. A change that only touches packaging bumps `package_revision`.
 
+### Linux smoke test (no Linux desktop needed)
+
+`linux-smoke/run.sh <tag> [linux-arm64|linux-x86_64]` downloads that release's Linux package and runs it in a throwaway Ubuntu 24.04 container (Docker or colima) with Xvfb, a D-Bus session, at-spi2-core and GNOME Calculator. It launches the package exactly as `zlo-engine.json` says, with ZLO's Linux environment, and checks over MCP stdio that `list_windows` finds the app, `get_window_state` returns a tree, and a click and `type_text` change the display, each read back fresh. No accessibility switch was needed: no `toolkit-accessibility` gsettings key and no `GTK_MODULES`. A session bus is enough, because D-Bus starts the AT-SPI bus (`org.a11y.Bus`) on demand (`SMOKE_NO_ATSPI=1` shows that). Verified for `v0.70.6-zlo.1` on linux-arm64.
+
 ## Proposed spec changes
 
 1. **Linux display environment.** Add `DISPLAY`, `WAYLAND_DISPLAY`, `XAUTHORITY`, `XDG_RUNTIME_DIR`, `XDG_SESSION_TYPE`, `XDG_CURRENT_DESKTOP` and `DBUS_SESSION_BUS_ADDRESS` to the variables ZLO keeps on Linux. Without them, no Linux engine can capture or read the desktop. They are session facts, not secrets. An alternative is an optional `launch.pass_env: [names]` that ZLO honors only for names on a fixed allowlist.
