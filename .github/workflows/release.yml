@@ -14,14 +14,14 @@ jobs:
     name: Fetch and verify upstream Cua Driver
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: sigstore/cosign-installer@v3
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # v3
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
       - name: Download, verify sigstore bundles and SHA-256 pins
         run: python3 -I scripts/fetch_upstream.py upstream
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: upstream
           path: upstream/
@@ -42,11 +42,11 @@ jobs:
           - { platform: windows-arm64, runner: windows-11-arm }
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: upstream
           path: upstream
@@ -80,7 +80,7 @@ jobs:
         continue-on-error: true
         run: dbus-run-session -- scripts/ci/linux-session.sh bash -c 'xmessage -geometry 400x120+50+50 "zlo smoke" & sleep 1; python3 -I scripts/smoke.py build/${{ matrix.platform }}/package'
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: package-${{ matrix.platform }}
           path: dist/
@@ -94,15 +94,18 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           pattern: package-*
           path: dist
           merge-multiple: true
       - name: Descriptor and checksums
         run: python3 -I scripts/make_descriptor.py dist "${GITHUB_REF_NAME}" "${GITHUB_REPOSITORY}" | tee descriptor.json
-      - name: Create GitHub release
+      # A draft: ZLO never sees it. The signer publishes it with
+      # sign-release.sh, which signs the descriptor with a key that is never
+      # on GitHub; ZLO offers an engine update only with that signature.
+      - name: Create GitHub release (draft)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -118,4 +121,4 @@ jobs:
             echo '```'
           } > notes.md
           gh release create "${GITHUB_REF_NAME}" dist/*.zip dist/SHA256SUMS dist/cua-driver.json dist/catalog-*.json \
-            --title "${GITHUB_REF_NAME}" --notes-file notes.md --latest
+            --title "${GITHUB_REF_NAME}" --notes-file notes.md --draft
