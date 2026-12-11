@@ -11,30 +11,30 @@
   ],
   "upstream": {
     "repo": "trycua/cua",
-    "tag": "cua-driver-rs-v0.70.6",
-    "version": "0.70.6",
-    "signer_identity": "https://github.com/trycua/cua/.github/workflows/cd-rust-cua-driver.yml@refs/tags/cua-driver-rs-v0.70.6",
+    "tag": "cua-driver-rs-v0.73.7",
+    "version": "0.73.7",
+    "signer_identity": "https://github.com/trycua/cua/.github/workflows/cd-rust-cua-driver.yml@refs/tags/cua-driver-rs-v0.73.7",
     "signer_issuer": "https://token.actions.githubusercontent.com",
     "assets": {
       "darwin-universal": {
-        "name": "cua-driver-rs-0.70.6-darwin-universal.tar.gz",
-        "sha256": "f57aecdf75fffd028add63fb4ebb729cd57bc678acc6bca2dc243738cf3010c7"
+        "name": "cua-driver-rs-0.73.7-darwin-universal.tar.gz",
+        "sha256": "fddbfc2f633e6d9309bc75ef7fd4211368f4ca732cf0dcaccd5c4d5e49b0551c"
       },
       "linux-x86_64": {
-        "name": "cua-driver-rs-0.70.6-linux-x86_64.tar.gz",
-        "sha256": "f2ec5721288d56c46cecbb4303a4d4a0d5aab466a6e1a4d83e85549d5131b989"
+        "name": "cua-driver-rs-0.73.7-linux-x86_64.tar.gz",
+        "sha256": "9c230aceef1a27315c631ff93f22dfabf74ba2c063a64df6306bf0d037d35c34"
       },
       "linux-arm64": {
-        "name": "cua-driver-rs-0.70.6-linux-arm64.tar.gz",
-        "sha256": "a6bf915d4c9ea642bf35ec689e92868444af688efcceebf21dcc0bed6c25cb70"
+        "name": "cua-driver-rs-0.73.7-linux-arm64.tar.gz",
+        "sha256": "69f97bf0417e0582787928892cdae0ceeda098bf2dd12b77992c04bf12e93c9b"
       },
       "windows-x86_64": {
-        "name": "cua-driver-rs-0.70.6-windows-x86_64.zip",
-        "sha256": "bec89a3fc7dce294b9caec271da56858a576b23223b72caa772a84f96cf7e117"
+        "name": "cua-driver-rs-0.73.7-windows-x86_64.zip",
+        "sha256": "d8a984cfad3207abab60fdf80e14b9aeefb81f7676d6f71941611efa264abf7c"
       },
       "windows-arm64": {
-        "name": "cua-driver-rs-0.70.6-windows-arm64.zip",
-        "sha256": "fc633286fe839b5f26b3465f56bc39d0343f25e8d9b1cfd58cce5a6327b45c83"
+        "name": "cua-driver-rs-0.73.7-windows-arm64.zip",
+        "sha256": "7f69ba4c47dfbd23951e7fb568b865aad355e9235172a1557a8b703a0319dfe0"
       }
     }
   },
