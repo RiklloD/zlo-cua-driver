@@ -45,7 +45,7 @@ def main() -> int:
             return result
 
         call("health_report")
-        call("get_screen_size")
+        call("get_desktop_state", metadata_only="display")
         windows = call("list_windows").get("structuredContent", {}).get("windows", [])
         target = None
         if len(sys.argv) >= 4 and sys.argv[2].isdigit():

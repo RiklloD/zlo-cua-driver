@@ -44,7 +44,7 @@ def main() -> int:
     try:
         init = engine.initialize()
         print(f"initialize: {init.get('serverInfo')}")
-        hidden = {"get_config", "set_config", "health_report", "set_agent_cursor_theme"}
+        hidden = {"get_config", "set_config", "health_report", "set_agent_cursor"}
         listed = {t["name"] for t in engine.list_tools()}
         print(f"tools/list: {len(listed)} tools")
 
@@ -77,9 +77,14 @@ def main() -> int:
             print("FAIL: no button 7 in the tree")
             return 1
         call("click", element_token=f"{snap}:{m.group(1)}")
-        after = call("get_window_state", pid=pid, window_id=wid, include_screenshot=False)
-        shown = after.get("structuredContent", {}).get("tree_markdown", "")
-        clicked = 'value="7"' in shown
+        # The click returns as soon as it is delivered; the app may redraw later.
+        clicked = False
+        for _ in range(10):
+            after = call("get_window_state", pid=pid, window_id=wid, include_screenshot=False)
+            clicked = 'value="7"' in after.get("structuredContent", {}).get("tree_markdown", "")
+            if clicked:
+                break
+            time.sleep(0.3)
         print(f"{'PASS' if clicked else 'FAIL'} click on button 7: display reads 7 (fresh read)")
         call("type_text", pid=pid, window_id=wid, text="+1")
         final = call("get_window_state", pid=pid, window_id=wid, since="latest", include_screenshot=False)

@@ -6,35 +6,34 @@
   "pointer": "To operate desktop apps on this computer use the computer_use_* tools (Cua Driver): start with computer_use_list_windows or computer_use_launch_app. If they are not in your tool list, search your tools for \"computer use\" first.",
   "result_dialect": "generic",
   "hidden_tools": [
-    "check_for_update", "install_extension", "install_ffmpeg", "set_config", "get_config", "health_report",
-    "set_agent_cursor_badge", "set_agent_cursor_enabled", "set_agent_cursor_motion", "set_agent_cursor_theme"
+    "check_for_update", "set_config", "get_config", "health_report", "set_agent_cursor", "parse_visual_regions"
   ],
   "upstream": {
     "repo": "trycua/cua",
-    "tag": "cua-driver-rs-v0.73.7",
-    "version": "0.73.7",
-    "signer_identity": "https://github.com/trycua/cua/.github/workflows/cd-rust-cua-driver.yml@refs/tags/cua-driver-rs-v0.73.7",
+    "tag": "cua-driver-rs-v0.87.0",
+    "version": "0.87.0",
+    "signer_identity": "https://github.com/trycua/cua/.github/workflows/cd-rust-cua-driver.yml@refs/tags/cua-driver-rs-v0.87.0",
     "signer_issuer": "https://token.actions.githubusercontent.com",
     "assets": {
       "darwin-universal": {
-        "name": "cua-driver-rs-0.73.7-darwin-universal.tar.gz",
-        "sha256": "fddbfc2f633e6d9309bc75ef7fd4211368f4ca732cf0dcaccd5c4d5e49b0551c"
+        "name": "cua-driver-rs-0.87.0-darwin-universal.tar.gz",
+        "sha256": "ab9ba93f21673532bdcd206fffc2626d48056e2499ef7c3c8ec3508e7272a300"
       },
       "linux-x86_64": {
-        "name": "cua-driver-rs-0.73.7-linux-x86_64.tar.gz",
-        "sha256": "9c230aceef1a27315c631ff93f22dfabf74ba2c063a64df6306bf0d037d35c34"
+        "name": "cua-driver-rs-0.87.0-linux-x86_64.tar.gz",
+        "sha256": "2191da762f42c2a311304464a552bf8f375370b53d26602a60aab19828d68d88"
       },
       "linux-arm64": {
-        "name": "cua-driver-rs-0.73.7-linux-arm64.tar.gz",
-        "sha256": "69f97bf0417e0582787928892cdae0ceeda098bf2dd12b77992c04bf12e93c9b"
+        "name": "cua-driver-rs-0.87.0-linux-arm64.tar.gz",
+        "sha256": "389ce2a1df6e0d5adbc7093f26f5348dda5c3d824f1d5285dd5f59623d0cd28b"
       },
       "windows-x86_64": {
-        "name": "cua-driver-rs-0.73.7-windows-x86_64.zip",
-        "sha256": "d8a984cfad3207abab60fdf80e14b9aeefb81f7676d6f71941611efa264abf7c"
+        "name": "cua-driver-rs-0.87.0-windows-x86_64.zip",
+        "sha256": "bb8848127a1712ce7dba7a259a274a4aa01d6d0bcec3b62d6ab1cd298b29194d"
       },
       "windows-arm64": {
-        "name": "cua-driver-rs-0.73.7-windows-arm64.zip",
-        "sha256": "7f69ba4c47dfbd23951e7fb568b865aad355e9235172a1557a8b703a0319dfe0"
+        "name": "cua-driver-rs-0.87.0-windows-arm64.zip",
+        "sha256": "dc162402db7528355bfb6aaa9922329f3b123f56779b1e407d874e6a5f2568cd"
       }
     }
   },
